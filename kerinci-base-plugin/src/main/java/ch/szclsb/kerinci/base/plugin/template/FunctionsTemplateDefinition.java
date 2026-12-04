@@ -1,5 +1,7 @@
 package ch.szclsb.kerinci.base.plugin.template;
 
+import ch.szclsb.kerinci.base.plugin.template.ftl.TypeTemplateDefinition;
+
 import java.util.List;
 import java.util.OptionalLong;
 
@@ -9,11 +11,11 @@ public record FunctionsTemplateDefinition(
     public record Function(
             String nativeMethod,
             String handleName,
-            String returnType,
+            TypeTemplateDefinition returnType,
             String methodName,
             List<Param> methodParams
     ) {
-        public record Param(String type, String name) {
+        public record Param(String name, TypeTemplateDefinition type) {
         }
     }
 

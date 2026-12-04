@@ -1,4 +1,4 @@
-<#macro formart_params params><#list params as param>${param.type} ${param.name}<#if param_has_next>, </#if></#list></#macro>
+<#macro formart_params params><#list params as param>${param.type.javaType} ${param.name}<#if param_has_next>, </#if></#list></#macro>
 // GENERATED CLASS, DO NOT MODIFY THIS CLASS: CHANGES WILL BE OVERWRITTEN
 package ${packageName};
 
@@ -29,10 +29,10 @@ public class ${className} {
     /**
     * invokes native method ${function.nativeMethod}
     */
-    public ${function.returnType} ${function.methodName}(<@formart_params function.methodParams/>) {
+    public ${function.returnType.javaType} ${function.methodName}(<@formart_params function.methodParams/>) {
         try {
             // FIXME return args
-            <#if function.returnType != "void">return (${function.returnType}) </#if>${function.handleName}.invoke();
+            <#if function.returnType.javaType != "void">return (${function.returnType.javaType}) </#if>${function.handleName}.invoke();
         } catch (Throwable t) {
             throw new RuntimeException(t);
         }
