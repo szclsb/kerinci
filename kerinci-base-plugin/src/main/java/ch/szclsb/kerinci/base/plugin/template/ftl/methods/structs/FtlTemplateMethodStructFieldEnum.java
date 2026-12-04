@@ -1,14 +1,13 @@
-package ch.szclsb.kerinci.base.plugin.template.ftl.methods;
+package ch.szclsb.kerinci.base.plugin.template.ftl.methods.structs;
 
 import ch.szclsb.kerinci.base.plugin.template.StructTemplateDefinition;
 
 // move string to templates?
-public class FtlTemplateMethodStructFieldBitMask implements FtlTemplateMethodStructField {
-    //TODO: fetch BitMask implementation name form external source
-
+public class FtlTemplateMethodStructFieldEnum implements FtlTemplateMethodStructField {
     @Override
     public String readField(StructTemplateDefinition.Field field) {
-        return "new KerinciBitMask<>(pSegment.get(%s, %d))".formatted(
+        return "%s.ofValue(pSegment.get(%s, %d))".formatted(
+                field.definition().javaType(),
                 field.definition().memoryLayout(),
                 field.offset()
         );

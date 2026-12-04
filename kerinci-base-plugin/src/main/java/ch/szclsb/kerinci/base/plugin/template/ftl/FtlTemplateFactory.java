@@ -5,6 +5,7 @@ import ch.szclsb.kerinci.base.plugin.template.FunctionsTemplateDefinition;
 import ch.szclsb.kerinci.base.plugin.template.StructTemplateDefinition;
 import ch.szclsb.kerinci.base.plugin.template.TemplateWriter;
 import ch.szclsb.kerinci.base.plugin.template.ftl.methods.*;
+import ch.szclsb.kerinci.base.plugin.template.ftl.methods.structs.*;
 import freemarker.cache.ClassTemplateLoader;
 import freemarker.ext.beans.GenericObjectModel;
 import freemarker.template.*;
@@ -73,8 +74,8 @@ public class FtlTemplateFactory {
         return prefix + Character.toUpperCase(fieldName.charAt(0)) + fieldName.substring(1);
     }
 
-    private static TemplateMethodModelEx createTemplateMethodStructField(FtlTemplateMethodStructFieldFunction<?> function) {
-        return createTemplateMethodStructField(StructTemplateDefinition.Field.class, (field, extraArgParser) -> {
+    private static TemplateMethodModelEx createTemplateMethod(FtlTemplateMethodStructFieldFunction<?> function) {
+        return createTemplateMethod(StructTemplateDefinition.Field.class, (field, extraArgParser) -> {
             var fieldType = field.definition().dType();
             var templateMethodStructField = templateMethodStructFieldMap.get(fieldType);
             if (templateMethodStructField != null) {
@@ -85,7 +86,7 @@ public class FtlTemplateFactory {
         });
     }
 
-    private static <T> TemplateMethodModelEx createTemplateMethodStructField(Class<T> argType, FtlTemplateMethodFunction<T, ?> function) {
+    private static <T> TemplateMethodModelEx createTemplateMethod(Class<T> argType, FtlTemplateMethodFunction<T, ?> function) {
         return arguments -> {
             if (arguments.get(0) instanceof GenericObjectModel fieldModel
                     && argType.isAssignableFrom(fieldModel.getWrappedObject().getClass())) {
@@ -100,13 +101,13 @@ public class FtlTemplateFactory {
 
     public TemplateWriter<StructTemplateDefinition> createStrcutTemplateWriter() {
         var extensions = new HashMap<String, Object>();
-        extensions.put("getter_method_name", createTemplateMethodStructField(StructTemplateDefinition.Field.class, (field, _) ->
+        extensions.put("getter_method_name", createTemplateMethod(StructTemplateDefinition.Field.class, (field, _) ->
                 methodName("get", field.definition().name())));
-        extensions.put("setter_method_name", createTemplateMethodStructField(StructTemplateDefinition.Field.class, (field, _) ->
+        extensions.put("setter_method_name", createTemplateMethod(StructTemplateDefinition.Field.class, (field, _) ->
                 methodName("set", field.definition().name())));
-        extensions.put("read_field", createTemplateMethodStructField((field, templateMethodStructField, _) ->
+        extensions.put("read_field", createTemplateMethod((field, templateMethodStructField, _) ->
                 templateMethodStructField.readField(field)));
-        extensions.put("write_field", createTemplateMethodStructField(((field, templateMethodStructField, extraArgParser) -> {
+        extensions.put("write_field", createTemplateMethod(((field, templateMethodStructField, extraArgParser) -> {
             var varName = extraArgParser.readString(1);
             return templateMethodStructField.writeField(field, varName);
         })));

@@ -1,4 +1,4 @@
-package ch.szclsb.kerinci.base.plugin.template.ftl.methods;
+package ch.szclsb.kerinci.base.plugin.template.ftl.methods.structs;
 
 import ch.szclsb.kerinci.base.plugin.template.StructTemplateDefinition;
 
