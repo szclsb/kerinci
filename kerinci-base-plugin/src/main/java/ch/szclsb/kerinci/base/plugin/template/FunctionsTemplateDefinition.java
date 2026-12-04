@@ -1,7 +1,5 @@
 package ch.szclsb.kerinci.base.plugin.template;
 
-import ch.szclsb.kerinci.base.plugin.template.ftl.TypeTemplateDefinition;
-
 import java.util.List;
 import java.util.OptionalLong;
 

@@ -4,7 +4,7 @@ import ch.szclsb.kerinci.base.plugin.libc.LibcContext;
 import ch.szclsb.kerinci.base.plugin.libc.ast.LibcCursor;
 import ch.szclsb.kerinci.base.plugin.libc.ast.LibcType;
 import ch.szclsb.kerinci.base.plugin.template.FunctionsTemplateDefinition;
-import ch.szclsb.kerinci.base.plugin.template.ftl.TypeTemplateDefinition;
+import ch.szclsb.kerinci.base.plugin.template.TypeTemplateDefinition;
 import org.apache.maven.plugin.logging.Log;
 
 import java.io.IOException;

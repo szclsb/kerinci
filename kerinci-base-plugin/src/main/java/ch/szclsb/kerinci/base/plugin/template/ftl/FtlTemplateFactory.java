@@ -50,9 +50,9 @@ public class FtlTemplateFactory {
         return createFileTemplateWriter(templateFile, null);
     }
 
-    private <T> TemplateWriter<T> createFileTemplateWriter(String templateFile, Map<String, ?> additions) {
+    private <T> TemplateWriter<T> createFileTemplateWriter(String templateFile, Map<String, ?> extensions) {
         return (packageName, className, definition, writer) -> {
-            Map<String, Object> fileModel = additions != null ? new HashMap<>(additions) : new HashMap<>();
+            Map<String, Object> fileModel = extensions != null ? new HashMap<>(extensions) : new HashMap<>();
             fileModel.put("packageName", packageName);
             fileModel.put("className", className);
             fileModel.put("definition", definition);
@@ -99,18 +99,18 @@ public class FtlTemplateFactory {
     }
 
     public TemplateWriter<StructTemplateDefinition> createStrcutTemplateWriter() {
-        var additions = new HashMap<String, Object>();
-        additions.put("getter_method_name", createTemplateMethodStructField(StructTemplateDefinition.Field.class, (field, _) ->
+        var extensions = new HashMap<String, Object>();
+        extensions.put("getter_method_name", createTemplateMethodStructField(StructTemplateDefinition.Field.class, (field, _) ->
                 methodName("get", field.definition().name())));
-        additions.put("setter_method_name", createTemplateMethodStructField(StructTemplateDefinition.Field.class, (field, _) ->
+        extensions.put("setter_method_name", createTemplateMethodStructField(StructTemplateDefinition.Field.class, (field, _) ->
                 methodName("set", field.definition().name())));
-        additions.put("read_field", createTemplateMethodStructField((field, templateMethodStructField, _) ->
+        extensions.put("read_field", createTemplateMethodStructField((field, templateMethodStructField, _) ->
                 templateMethodStructField.readField(field)));
-        additions.put("write_field", createTemplateMethodStructField(((field, templateMethodStructField, extraArgParser) -> {
+        extensions.put("write_field", createTemplateMethodStructField(((field, templateMethodStructField, extraArgParser) -> {
             var varName = extraArgParser.readString(1);
             return templateMethodStructField.writeField(field, varName);
         })));
-        return createFileTemplateWriter(templateFileNameStruct, additions);
+        return createFileTemplateWriter(templateFileNameStruct, extensions);
     }
 
     public TemplateWriter<FunctionsTemplateDefinition> createLibraryTemplateWriter() {
