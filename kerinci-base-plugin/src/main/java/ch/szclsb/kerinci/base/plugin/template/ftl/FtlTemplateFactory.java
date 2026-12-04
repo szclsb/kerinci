@@ -1,11 +1,8 @@
 package ch.szclsb.kerinci.base.plugin.template.ftl;
 
-import ch.szclsb.kerinci.base.plugin.template.EnumTemplateDefinition;
-import ch.szclsb.kerinci.base.plugin.template.FunctionsTemplateDefinition;
-import ch.szclsb.kerinci.base.plugin.template.StructTemplateDefinition;
-import ch.szclsb.kerinci.base.plugin.template.TemplateWriter;
-import ch.szclsb.kerinci.base.plugin.template.ftl.methods.*;
-import ch.szclsb.kerinci.base.plugin.template.ftl.methods.structs.*;
+import ch.szclsb.kerinci.base.plugin.template.*;
+import ch.szclsb.kerinci.base.plugin.template.ftl.method.*;
+import ch.szclsb.kerinci.base.plugin.template.ftl.method.handlers.*;
 import freemarker.cache.ClassTemplateLoader;
 import freemarker.ext.beans.GenericObjectModel;
 import freemarker.template.*;
@@ -14,6 +11,7 @@ import org.apache.maven.plugin.logging.Log;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
 
 public class FtlTemplateFactory {
     public static final String templatePath = "templates/freemarker";
@@ -21,12 +19,21 @@ public class FtlTemplateFactory {
     public static final String templateFileNameStruct = "struct.ftl";
     public static final String templateFileNameLibrary = "library.ftl";
 
-    private static final Map<StructTemplateDefinition.FieldType, FtlTemplateMethodStructField> templateMethodStructFieldMap = Map.of(
-            StructTemplateDefinition.FieldType.PRIMITIVE, new FtlTemplateMethodStructFieldPrimitive(),
-            StructTemplateDefinition.FieldType.ENUM, new FtlTemplateMethodStructFieldEnum(),
-            StructTemplateDefinition.FieldType.BITMASK, new FtlTemplateMethodStructFieldBitMask(),
-            StructTemplateDefinition.FieldType.ELABORATED, new FtlTemplateMethodStructFieldElaborated()
-    );
+    private interface TemplateMethods<T extends FtlTemplateMethodExtensionStructField & FtlTemplateMethodExtensionLibFunc> {
+        T get(TypeTemplateDefinition.Kind kind);
+    }
+
+    private static final FtlTemplateMethodHandlerPrimitive templateMethodPrimitive = new FtlTemplateMethodHandlerPrimitive();
+    private static final FtlTemplateMethodHandlerEnum templateMethodEnum = new FtlTemplateMethodHandlerEnum();
+    private static final FtlTemplateMethodHandlerBitMask templateMethodBitMask = new FtlTemplateMethodHandlerBitMask();
+    private static final FtlTemplateMethodHandlerElaborated templateMethodElaborated = new FtlTemplateMethodHandlerElaborated();
+    private static final TemplateMethods<?> templateMethods = kind -> switch (kind) {
+        case TypeTemplateDefinition.Kind.PRIMITIVE -> templateMethodPrimitive;
+        case TypeTemplateDefinition.Kind.ENUM -> templateMethodEnum;
+        case TypeTemplateDefinition.Kind.BITMASK -> templateMethodBitMask;
+        case TypeTemplateDefinition.Kind.ELABORATED -> templateMethodElaborated;
+        default -> null;
+    };
 
     private final Log logger;
     private final Configuration configuration;
@@ -74,14 +81,30 @@ public class FtlTemplateFactory {
         return prefix + Character.toUpperCase(fieldName.charAt(0)) + fieldName.substring(1);
     }
 
-    private static TemplateMethodModelEx createTemplateMethod(FtlTemplateMethodStructFieldFunction<?> function) {
-        return createTemplateMethod(StructTemplateDefinition.Field.class, (field, extraArgParser) -> {
-            var fieldType = field.definition().dType();
-            var templateMethodStructField = templateMethodStructFieldMap.get(fieldType);
+    private static <T> TemplateMethodModelEx createTemplateMethodStructField(Class<T> argType,
+                                                                             Function<T, TypeTemplateDefinition.Kind> kindFunction,
+                                                                             FtlTemplateMethodExtensionFunction<?, T, FtlTemplateMethodExtensionStructField> function) {
+        return createTemplateMethod(argType, (arg, extraArgParser) -> {
+            var fieldTypeKind = kindFunction.apply(arg);
+            var templateMethodStructField = templateMethods.get(fieldTypeKind);
             if (templateMethodStructField != null) {
-                return function.apply(field, templateMethodStructField, extraArgParser);
+                return function.apply(arg, templateMethodStructField, extraArgParser);
             } else {
-                throw new TemplateModelException("unknown dtype " + fieldType);
+                throw new TemplateModelException("unknown dtype " + fieldTypeKind);
+            }
+        });
+    }
+
+    private static <T> TemplateMethodModelEx createTemplateMethodLibFunc(Class<T> argType,
+                                                                         Function<T, TypeTemplateDefinition.Kind> kindFunction,
+                                                                         FtlTemplateMethodExtensionFunction<?, T, FtlTemplateMethodExtensionLibFunc> function) {
+        return createTemplateMethod(argType, (arg, extraArgParser) -> {
+            var fieldTypeKind = kindFunction.apply(arg);
+            var templateMethodLibFunc = templateMethods.get(fieldTypeKind);
+            if (templateMethodLibFunc != null) {
+                return function.apply(arg, templateMethodLibFunc, extraArgParser);
+            } else {
+                throw new TemplateModelException("unknown dtype " + fieldTypeKind);
             }
         });
     }
@@ -94,7 +117,7 @@ public class FtlTemplateFactory {
                 var argParser = new FtlTemplateMethodExtraArgParser(arguments);
                 return function.apply(arg, argParser);
             } else {
-                throw new TemplateModelException("cannot create template method: Illagal arguments " + arguments + ", expected: " + argType);
+                throw new TemplateModelException("cannot create template method: Illegal arguments " + arguments + ", expected: " + argType);
             }
         };
     }
@@ -102,19 +125,38 @@ public class FtlTemplateFactory {
     public TemplateWriter<StructTemplateDefinition> createStrcutTemplateWriter() {
         var extensions = new HashMap<String, Object>();
         extensions.put("getter_method_name", createTemplateMethod(StructTemplateDefinition.Field.class, (field, _) ->
-                methodName("get", field.definition().name())));
+                methodName("get", field.name())));
         extensions.put("setter_method_name", createTemplateMethod(StructTemplateDefinition.Field.class, (field, _) ->
-                methodName("set", field.definition().name())));
-        extensions.put("read_field", createTemplateMethod((field, templateMethodStructField, _) ->
-                templateMethodStructField.readField(field)));
-        extensions.put("write_field", createTemplateMethod(((field, templateMethodStructField, extraArgParser) -> {
-            var varName = extraArgParser.readString(1);
-            return templateMethodStructField.writeField(field, varName);
-        })));
+                methodName("set", field.name())));
+        extensions.put("read_field", createTemplateMethodStructField(
+                StructTemplateDefinition.Field.class,
+                field -> field.type().kind(),
+                (field, templateMethodStructField, _) -> templateMethodStructField.readField(field)
+        ));
+        extensions.put("write_field", createTemplateMethodStructField(
+                StructTemplateDefinition.Field.class,
+                field -> field.type().kind(),
+                (field, templateMethodStructField, extraArgParser) -> {
+                    var varName = extraArgParser.readString(1);
+                    return templateMethodStructField.writeField(field, varName);
+                }
+        ));
         return createFileTemplateWriter(templateFileNameStruct, extensions);
     }
 
     public TemplateWriter<FunctionsTemplateDefinition> createLibraryTemplateWriter() {
-        return createFileTemplateWriter(templateFileNameLibrary);
+        var extensions = new HashMap<String, Object>();
+        extensions.put("native_return", createTemplateMethodLibFunc(
+                TypeTemplateDefinition.class,
+                TypeTemplateDefinition::kind,
+                (returnType, templateMethodLibFunc, extraArgParser) -> {
+                    var varName = extraArgParser.readString(1);
+                    return templateMethodLibFunc.nativeReturn(returnType, varName);
+                }));
+        extensions.put("native_param", createTemplateMethodLibFunc(
+                FunctionsTemplateDefinition.Function.Param.class,
+                param -> param.type().kind(),
+                (param, templateMethodLibFunc, _) -> templateMethodLibFunc.nativeParam(param)));
+        return createFileTemplateWriter(templateFileNameLibrary, extensions);
     }
 }

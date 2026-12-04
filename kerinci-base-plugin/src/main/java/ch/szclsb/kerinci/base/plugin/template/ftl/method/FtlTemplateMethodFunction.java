@@ -1,4 +1,4 @@
-package ch.szclsb.kerinci.base.plugin.template.ftl.methods;
+package ch.szclsb.kerinci.base.plugin.template.ftl.method;
 
 
 import freemarker.template.TemplateModelException;

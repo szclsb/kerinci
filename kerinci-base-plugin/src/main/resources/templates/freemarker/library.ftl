@@ -1,5 +1,6 @@
-<#macro formart_params_javatype params><#list params as param>${param.type.javaType} ${param.name}<#if param_has_next>, </#if></#list></#macro>
 <#macro formart_params_layout params><#list params as param>${param.type.memoryLayout}<#if param_has_next>, </#if></#list></#macro>
+<#macro formart_params_javatype params><#list params as param>${param.type.javaType} ${param.name}<#if param_has_next>, </#if></#list></#macro>
+<#macro formart_params_native params><#list params as param>${native_param(param)}<#if param_has_next>, </#if></#list></#macro>
 // GENERATED CLASS, DO NOT MODIFY THIS CLASS: CHANGES WILL BE OVERWRITTEN
 package ${packageName};
 
@@ -10,6 +11,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.MemorySegment;
 import java.lang.invoke.MethodHandle;
 import java.util.stream.Stream;
 
@@ -39,8 +41,8 @@ public class ${className} {
     */
     public ${function.returnType.javaType} ${function.methodName}(<@formart_params_javatype function.methodParams/>) {
         try {
-            // FIXME return args
-            <#if function.returnType.javaType != "void">return (${function.returnType.javaType}) </#if>${function.handleName}.invoke();
+            <#if function.returnType.javaType != "void">var result = </#if>${function.handleName}.invoke(<@formart_params_native function.methodParams/>);
+            <#if function.returnType.javaType != "void">return ${native_return(function.returnType, "result")};</#if>
         } catch (Throwable t) {
             throw new RuntimeException(t);
         }

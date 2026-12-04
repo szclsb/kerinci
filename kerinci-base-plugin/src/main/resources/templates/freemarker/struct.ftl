@@ -1,5 +1,5 @@
 <#macro format_field_memory_layout field><#if field.padding gt 0>MemoryLayout.paddingLayout(${field.padding}),
-    </#if>${field.definition.memoryLayout}.withName("${field.definition.name}")</#macro>
+    </#if>${field.type.memoryLayout}.withName("${field.name}")</#macro>
 // GENERATED CLASS, DO NOT MODIFY THIS CLASS: CHANGES WILL BE OVERWRITTEN
 package ${packageName};
 
@@ -50,16 +50,16 @@ public class ${className} implements ForeignObject {
 <#list definition.fields as field>
 
     /**
-    * getter for ${field.definition.name}
+    * getter for ${field.name}
     */
-    public ${field.definition.javaType} ${getter_method_name(field)}() {
+    public ${field.type.javaType} ${getter_method_name(field)}() {
         return ${read_field(field)};
     }
 
     /**
-    * setter for ${field.definition.name}
+    * setter for ${field.name}
     */
-    public void ${setter_method_name(field)}(${field.definition.javaType} value) {
+    public void ${setter_method_name(field)}(${field.type.javaType} value) {
         ${write_field(field, "value")};
     }
 </#list>
@@ -79,9 +79,9 @@ public class ${className} implements ForeignObject {
     </#if>
         }
 <#list definition.fields as field>
-    <#if !definition.sType?? || (definition.sType.field.definition.name != field.definition.name)>
+    <#if !definition.sType?? || (definition.sType.field.name != field.name)>
 
-        public Builder ${setter_method_name(field)}(${field.definition.javaType} value) {
+        public Builder ${setter_method_name(field)}(${field.type.javaType} value) {
             instance.${setter_method_name(field)}(value);
             return this;
         }
