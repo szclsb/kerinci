@@ -8,10 +8,11 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
 public class Example {
-    public static void main(String[] args) {
+    static void main(String[] args) {
+        var dllPath = args[0];  // safe args or property file
         var nativeSession = Arena.global();
         try (var appSession = Arena.ofConfined()) {
-            var runtime = new KerinciRuntime("D:/Projects/kerinci/kerinci-internal/target-native/Debug/Kerinci.dll");
+            var runtime = new KerinciRuntime(dllPath);
             var GLFW = new GLFW(runtime, nativeSession);
             var glfwInitState = GLFW.glfwInit();
             GLFW.glfwWindowHint(0x00022001, 0);  // Disable OpenGL  // fixme #define clang

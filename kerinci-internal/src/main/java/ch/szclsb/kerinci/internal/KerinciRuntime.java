@@ -10,7 +10,7 @@ public class KerinciRuntime implements Runtime {
     private static final Linker linker = Linker.nativeLinker();
 
     public KerinciRuntime(String dllPath) {
-        System.load("D:/Projects/kerinci/kerinci-internal/target-native/Debug/Kerinci.dll");  //FIXME
+        System.load(dllPath);
     }
 
     public MethodHandle linkMethod(String name, FunctionDescriptor functionDescriptor) {
