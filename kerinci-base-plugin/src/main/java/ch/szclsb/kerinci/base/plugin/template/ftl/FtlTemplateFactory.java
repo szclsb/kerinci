@@ -1,5 +1,7 @@
 package ch.szclsb.kerinci.base.plugin.template.ftl;
 
+import ch.szclsb.kerinci.base.api.BitMask;
+import ch.szclsb.kerinci.base.api.ForeignString;
 import ch.szclsb.kerinci.base.plugin.template.*;
 import ch.szclsb.kerinci.base.plugin.template.ftl.method.*;
 import ch.szclsb.kerinci.base.plugin.template.ftl.method.handlers.*;
@@ -23,27 +25,32 @@ public class FtlTemplateFactory {
         T get(TypeTemplateDefinition.Kind kind);
     }
 
-    private static final FtlTemplateMethodHandlerPrimitive templateMethodPrimitive = new FtlTemplateMethodHandlerPrimitive();
-    private static final FtlTemplateMethodHandlerEnum templateMethodEnum = new FtlTemplateMethodHandlerEnum();
-    private static final FtlTemplateMethodHandlerBitMask templateMethodBitMask = new FtlTemplateMethodHandlerBitMask();
-    private static final FtlTemplateMethodHandlerElaborated templateMethodElaborated = new FtlTemplateMethodHandlerElaborated();
-    private static final TemplateMethods<?> templateMethods = kind -> switch (kind) {
-        case TypeTemplateDefinition.Kind.PRIMITIVE -> templateMethodPrimitive;
-        case TypeTemplateDefinition.Kind.ENUM -> templateMethodEnum;
-        case TypeTemplateDefinition.Kind.BITMASK -> templateMethodBitMask;
-        case TypeTemplateDefinition.Kind.ELABORATED -> templateMethodElaborated;
-        default -> null;
-    };
-
     private final Log logger;
     private final Configuration configuration;
+    private final TemplateMethods<?> templateMethods;
 
-    public FtlTemplateFactory(Log logger) {
+    public FtlTemplateFactory(Log logger,
+                              String bitMaskClass,
+                              String stringClass) {
         this.logger = logger;
         this.configuration = configure();
+
+        var templateMethodPrimitive = new FtlTemplateMethodHandlerPrimitive();
+        var templateMethodEnum = new FtlTemplateMethodHandlerEnum();
+        var templateMethodBitMask = new FtlTemplateMethodHandlerBitMask<>(bitMaskClass);
+        var templateMethodString = new FtlTemplateMethodHandlerString<>(stringClass);
+        var templateMethodElaborated = new FtlTemplateMethodHandlerElaborated();
+        this.templateMethods = kind -> switch (kind) {
+            case TypeTemplateDefinition.Kind.PRIMITIVE -> templateMethodPrimitive;
+            case TypeTemplateDefinition.Kind.ENUM -> templateMethodEnum;
+            case TypeTemplateDefinition.Kind.BITMASK -> templateMethodBitMask;
+            case TypeTemplateDefinition.Kind.STRING -> templateMethodString;
+            case TypeTemplateDefinition.Kind.ELABORATED -> templateMethodElaborated;
+            default -> null;
+        };
     }
 
-    public static Configuration configure() {
+    private static Configuration configure() {
         try {
             var cfg = new Configuration(Configuration.VERSION_2_3_34);
             cfg.setTemplateLoader(new ClassTemplateLoader(FtlTemplateFactory.class.getClassLoader(), templatePath));
@@ -81,9 +88,9 @@ public class FtlTemplateFactory {
         return prefix + Character.toUpperCase(fieldName.charAt(0)) + fieldName.substring(1);
     }
 
-    private static <T> TemplateMethodModelEx createTemplateMethodStructField(Class<T> argType,
-                                                                             Function<T, TypeTemplateDefinition.Kind> kindFunction,
-                                                                             FtlTemplateMethodExtensionFunction<?, T, FtlTemplateMethodExtensionStructField> function) {
+    private <T> TemplateMethodModelEx createTemplateMethodStructField(Class<T> argType,
+                                                                      Function<T, TypeTemplateDefinition.Kind> kindFunction,
+                                                                      FtlTemplateMethodExtensionFunction<?, T, FtlTemplateMethodExtensionStructField> function) {
         return createTemplateMethod(argType, (arg, extraArgParser) -> {
             var fieldTypeKind = kindFunction.apply(arg);
             var templateMethodStructField = templateMethods.get(fieldTypeKind);
@@ -95,9 +102,9 @@ public class FtlTemplateFactory {
         });
     }
 
-    private static <T> TemplateMethodModelEx createTemplateMethodLibFunc(Class<T> argType,
-                                                                         Function<T, TypeTemplateDefinition.Kind> kindFunction,
-                                                                         FtlTemplateMethodExtensionFunction<?, T, FtlTemplateMethodExtensionLibFunc> function) {
+    private <T> TemplateMethodModelEx createTemplateMethodLibFunc(Class<T> argType,
+                                                                  Function<T, TypeTemplateDefinition.Kind> kindFunction,
+                                                                  FtlTemplateMethodExtensionFunction<?, T, FtlTemplateMethodExtensionLibFunc> function) {
         return createTemplateMethod(argType, (arg, extraArgParser) -> {
             var fieldTypeKind = kindFunction.apply(arg);
             var templateMethodLibFunc = templateMethods.get(fieldTypeKind);
@@ -109,7 +116,7 @@ public class FtlTemplateFactory {
         });
     }
 
-    private static <T> TemplateMethodModelEx createTemplateMethod(Class<T> argType, FtlTemplateMethodFunction<T, ?> function) {
+    private <T> TemplateMethodModelEx createTemplateMethod(Class<T> argType, FtlTemplateMethodFunction<T, ?> function) {
         return arguments -> {
             if (arguments.get(0) instanceof GenericObjectModel fieldModel
                     && argType.isAssignableFrom(fieldModel.getWrappedObject().getClass())) {

@@ -47,6 +47,10 @@ public class NativeLibMojo extends AbstractCommandProcessMojo {
     private String targetPackage;
     @Parameter(property = "target", defaultValue = "target/generated-sources")
     private File target;
+    @Parameter(property = "bitMaskClass", required = true)
+    private String bitMaskClass;  // class is not available in class loader
+    @Parameter(property = "stringClass", required = true)
+    private String stringClass;  // class is not available in class loader
 
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
@@ -92,7 +96,7 @@ public class NativeLibMojo extends AbstractCommandProcessMojo {
             getLog().info("prepareOutputDirectory: " + outputPath);
             prepareDir(outputPath);
 
-            var templateHandler = new FtlTemplateFactory(getLog());
+            var templateHandler = new FtlTemplateFactory(getLog(), bitMaskClass, stringClass);
             var enumParser = new LibcEnumParser(getLog());
             var structParser = new LibcStructParser(getLog(), enableBuilder, sTypeFieldName, sTypeEnum, sTypeValuePrefix);
             var functionParser = new LibcFunctionsParser(getLog(), nativeFunctionsPrefix);

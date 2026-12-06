@@ -1,5 +1,6 @@
 package ch.szclsb.kerinci.base.plugin.template.ftl.method.handlers;
 
+import ch.szclsb.kerinci.base.api.BitMask;
 import ch.szclsb.kerinci.base.plugin.template.FunctionsTemplateDefinition;
 import ch.szclsb.kerinci.base.plugin.template.StructTemplateDefinition;
 import ch.szclsb.kerinci.base.plugin.template.TypeTemplateDefinition;
@@ -7,12 +8,17 @@ import ch.szclsb.kerinci.base.plugin.template.ftl.method.FtlTemplateMethodExtens
 import ch.szclsb.kerinci.base.plugin.template.ftl.method.FtlTemplateMethodExtensionStructField;
 
 // move string to templates?
-public class FtlTemplateMethodHandlerBitMask implements FtlTemplateMethodExtensionStructField, FtlTemplateMethodExtensionLibFunc {
-    //TODO: fetch BitMask implementation name form external source
+public class FtlTemplateMethodHandlerBitMask<T extends BitMask<?>> implements FtlTemplateMethodExtensionStructField, FtlTemplateMethodExtensionLibFunc {
+    private final String bitMaskClass;
+
+    public FtlTemplateMethodHandlerBitMask(String bitMaskClass) {
+        this.bitMaskClass = bitMaskClass;
+    }
 
     @Override
     public String readField(StructTemplateDefinition.Field field) {
-        return "new KerinciBitMask<>(pSegment.get(%s, %d))".formatted(
+        return "new %s<>(pSegment.get(%s, %d))".formatted(
+                bitMaskClass,
                 field.type().memoryLayout(),
                 field.offset()
         );
@@ -29,8 +35,8 @@ public class FtlTemplateMethodHandlerBitMask implements FtlTemplateMethodExtensi
 
     @Override
     public String nativeReturn(TypeTemplateDefinition returnType, String varName) {
-        return "new %s((int) %s)".formatted(
-                returnType.javaType(),
+        return "new %s<>((int) %s)".formatted(
+                bitMaskClass,
                 varName
         );
     }

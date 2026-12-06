@@ -28,7 +28,7 @@ public class LibcFunctionsParser implements LibcLibraryParser {
 
     private static TypeTemplateDefinition getType(int level, LibcType type, ElaboratedResolver resolver) throws IOException {
         return switch (type.getKind()) {
-            case LibcType.KIND_POINTER -> getType(level + 1, type.getRef(), resolver);
+            case LibcType.KIND_POINTER ->  TypeTemplateDefinition.ADDRESS;  // FIXME   getType(level + 1, type.getRef(), resolver);
             case LibcType.KIND_ELABORATED -> resolver.get(level);
             case LibcType.KIND_VOID -> level > 0 ? TypeTemplateDefinition.UNKNOWN : TypeTemplateDefinition.VOID;
             case LibcType.KIND_INT -> level > 0 ? TypeTemplateDefinition.UNKNOWN : TypeTemplateDefinition.INT;

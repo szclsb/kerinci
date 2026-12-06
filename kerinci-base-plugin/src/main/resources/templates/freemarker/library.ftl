@@ -5,11 +5,13 @@
 package ${packageName};
 
 import ch.szclsb.kerinci.base.api.BitMask;
+import ch.szclsb.kerinci.base.api.ForeignString;
 import ch.szclsb.kerinci.base.api.Runtime;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
+import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
 import java.lang.invoke.MethodHandle;
@@ -24,12 +26,14 @@ import static java.lang.foreign.ValueLayout.JAVA_DOUBLE;
 
 public class ${className} {
     private final Runtime runtime;
+    private final Arena memorySession;
 <#list definition.functions as function>
     private final MethodHandle ${function.handleName};
 </#list>
 
-    public ${className}(Runtime runtime) {
+    public ${className}(Runtime runtime, Arena memorySession) {
         this.runtime = runtime;
+        this.memorySession = memorySession;
 <#list definition.functions as function>
         this.${function.handleName} = runtime.linkMethod("${function.nativeMethod}", <#if function.returnType.javaType != "void">FunctionDescriptor.of(${function.returnType.memoryLayout}<#if function.methodParams?has_content>,</#if><#else>FunctionDescriptor.ofVoid(</#if><@formart_params_layout function.methodParams/>));
 </#list>

@@ -44,11 +44,6 @@
             <version>${slf4j.version}</version>
         </dependency>
         <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <version>${lombok.version}</version>
-        </dependency>
-        <dependency>
             <groupId>org.reflections</groupId>
             <artifactId>reflections</artifactId>
             <version>${reflections.version}</version>
@@ -93,6 +88,8 @@
                     <enableBuilder>true</enableBuilder>
                     <targetPackage>ch.szclsb.kerinci.api</targetPackage>
                     <target>${nativeOutputDir}</target>
+                    <bitMaskClass>ch.szclsb.kerinci.internal.KerinciBitMask</bitMaskClass>
+                    <stringClass>ch.szclsb.kerinci.internal.KerinciString</stringClass>
                 </configuration>
             </plugin>
         </plugins>

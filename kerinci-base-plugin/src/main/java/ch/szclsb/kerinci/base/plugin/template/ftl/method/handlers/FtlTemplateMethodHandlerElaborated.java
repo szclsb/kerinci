@@ -32,6 +32,6 @@ public class FtlTemplateMethodHandlerElaborated implements FtlTemplateMethodExte
 
     @Override
     public String nativeParam(FunctionsTemplateDefinition.Function.Param param) {
-        return "%s.getSegment()" .formatted(param.name());
+        return "%1$s == null ? MemorySegment.NULL : %1$s.getSegment()" .formatted(param.name());
     }
 }
