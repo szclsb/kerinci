@@ -9,7 +9,7 @@ public class KerinciRuntime implements Runtime {
     private static final SymbolLookup loader = SymbolLookup.loaderLookup();
     private static final Linker linker = Linker.nativeLinker();
 
-    public KerinciRuntime() {
+    public KerinciRuntime(String dllPath) {
         System.load("D:/Projects/kerinci/kerinci-internal/target-native/Debug/Kerinci.dll");  //FIXME
     }
 
