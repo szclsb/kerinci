@@ -14,14 +14,14 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
-public class LibcStructParser implements LibcObjectParser<StructTemplateDefinition> {
+public class LibcStructParserImpl implements LibcObjectParser<StructTemplateDefinition> {
     private final Log logger;
     private final boolean enableBuilder;
     private final String sTypeFieldName;
     private final String sTypeEnum;
     private final String sTypeValuePrefix;
 
-    public LibcStructParser(Log logger, boolean enableBuilder, String sTypeFieldName, String sTypeEnum, String sTypeValuePrefix) {
+    public LibcStructParserImpl(Log logger, boolean enableBuilder, String sTypeFieldName, String sTypeEnum, String sTypeValuePrefix) {
         this.logger = logger;
         this.enableBuilder = enableBuilder;
         this.sTypeFieldName = sTypeFieldName;

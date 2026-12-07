@@ -1,13 +1,13 @@
 package ch.szclsb.kerinci.base.plugin.template.ftl.method.handlers;
 
-import ch.szclsb.kerinci.base.plugin.template.FunctionsTemplateDefinition;
+import ch.szclsb.kerinci.base.plugin.template.ApiTemplateDefinition;
 import ch.szclsb.kerinci.base.plugin.template.StructTemplateDefinition;
 import ch.szclsb.kerinci.base.plugin.template.TypeTemplateDefinition;
-import ch.szclsb.kerinci.base.plugin.template.ftl.method.FtlTemplateMethodExtensionLibFunc;
+import ch.szclsb.kerinci.base.plugin.template.ftl.method.FtlTemplateMethodExtensionApi;
 import ch.szclsb.kerinci.base.plugin.template.ftl.method.FtlTemplateMethodExtensionStructField;
 
 // move string to templates?
-public class FtlTemplateMethodHandlerPrimitive implements FtlTemplateMethodExtensionStructField, FtlTemplateMethodExtensionLibFunc {
+public class FtlTemplateMethodHandlerPrimitive implements FtlTemplateMethodExtensionStructField, FtlTemplateMethodExtensionApi {
     @Override
     public String readField(StructTemplateDefinition.Field field) {
         return "pSegment.get(%s, %d)".formatted(
@@ -34,7 +34,7 @@ public class FtlTemplateMethodHandlerPrimitive implements FtlTemplateMethodExten
     }
 
     @Override
-    public String nativeParam(FunctionsTemplateDefinition.Function.Param param) {
+    public String nativeParam(ApiTemplateDefinition.Function.Param param) {
         return param.name();
     }
 }

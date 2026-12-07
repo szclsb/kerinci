@@ -3,7 +3,7 @@ package ch.szclsb.kerinci.base.plugin.template;
 import java.util.List;
 import java.util.OptionalLong;
 
-public record FunctionsTemplateDefinition(
+public record ApiTemplateDefinition(
     List<Function> functions
 ) implements TemplateDefinition {
     public record Function(

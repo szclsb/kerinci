@@ -9,10 +9,10 @@ import org.apache.maven.plugin.logging.Log;
 import java.util.ArrayList;
 import java.util.Optional;
 
-public class LibcEnumParser implements LibcObjectParser<EnumTemplateDefinition> {
+public class LibcEnumParserImpl implements LibcObjectParser<EnumTemplateDefinition> {
     private final Log logger;
 
-    public LibcEnumParser(Log logger) {
+    public LibcEnumParserImpl(Log logger) {
         this.logger = logger;
     }
 
@@ -28,7 +28,7 @@ public class LibcEnumParser implements LibcObjectParser<EnumTemplateDefinition> 
                 .or(() -> cursor.getChildren().stream()
                         .filter(c -> LibcCursor.KIND_UNARY_OPERATOR.equals(c.getKind()))
                         .findFirst()
-                        .flatMap(LibcEnumParser::getValue)
+                        .flatMap(LibcEnumParserImpl::getValue)
                         .map(v -> "-" + v));  // TODO check operator?
     }
 

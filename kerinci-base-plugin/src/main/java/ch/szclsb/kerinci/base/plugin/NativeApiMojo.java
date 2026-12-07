@@ -2,12 +2,12 @@ package ch.szclsb.kerinci.base.plugin;
 
 import ch.szclsb.kerinci.base.plugin.libc.LibcContext;
 import ch.szclsb.kerinci.base.plugin.libc.ast.LibcCursor;
-import ch.szclsb.kerinci.base.plugin.libc.mapper.LibcEnumParser;
-import ch.szclsb.kerinci.base.plugin.libc.mapper.LibcFunctionsParser;
-import ch.szclsb.kerinci.base.plugin.libc.mapper.LibcStructParser;
+import ch.szclsb.kerinci.base.plugin.libc.mapper.LibcEnumParserImpl;
+import ch.szclsb.kerinci.base.plugin.libc.mapper.LibcApiParserImpl;
+import ch.szclsb.kerinci.base.plugin.libc.mapper.LibcStructParserImpl;
 import ch.szclsb.kerinci.base.plugin.libc.writer.LibcObjectWriter;
 import ch.szclsb.kerinci.base.plugin.template.ftl.FtlTemplateFactory;
-import ch.szclsb.kerinci.base.plugin.libc.writer.LibcLibraryWriter;
+import ch.szclsb.kerinci.base.plugin.libc.writer.LibcApiWriter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
@@ -20,7 +20,7 @@ import java.nio.file.Path;
 import java.util.*;
 
 @Mojo(name = "generate")
-public class NativeLibMojo extends AbstractCommandProcessMojo {
+public class NativeApiMojo extends AbstractCommandProcessMojo {
     @Parameter(property = "nativePath", required = true)
     private File nativePath;
     @Parameter(property = "nativeBuildPath", defaultValue = "native-build")
@@ -86,10 +86,10 @@ public class NativeLibMojo extends AbstractCommandProcessMojo {
                     .filter(line -> !line.startsWith("--"))
                     .forEach(nativeFunctions::add);
 
-            var libs = List.of(
+            var apis = List.of(
                     // todo glm
-                    new Lib("GLFW", glfwSdk.toPath().resolve("include/GLFW/glfw3.h")),
-                    new Lib("Vulkan", vulkanSdk.toPath().resolve("vulkan/vulkan_core.h"))
+                    new NativeApi("GLFW", glfwSdk.toPath().resolve("include/GLFW/glfw3.h")),
+                    new NativeApi("Vulkan", vulkanSdk.toPath().resolve("vulkan/vulkan_core.h"))
             );
 
             var outputPath = target.toPath().resolve(targetPackage.replace(".", "/"));
@@ -97,23 +97,23 @@ public class NativeLibMojo extends AbstractCommandProcessMojo {
             prepareDir(outputPath);
 
             var templateHandler = new FtlTemplateFactory(getLog(), bitMaskClass, stringClass);
-            var enumParser = new LibcEnumParser(getLog());
-            var structParser = new LibcStructParser(getLog(), enableBuilder, sTypeFieldName, sTypeEnum, sTypeValuePrefix);
-            var functionParser = new LibcFunctionsParser(getLog(), nativeFunctionsPrefix);
+            var enumParser = new LibcEnumParserImpl(getLog());
+            var structParser = new LibcStructParserImpl(getLog(), enableBuilder, sTypeFieldName, sTypeEnum, sTypeValuePrefix);
+            var functionParser = new LibcApiParserImpl(getLog(), nativeFunctionsPrefix);
             var enumWriter = new LibcObjectWriter<>(getLog(), outputPath, targetPackage, enumParser, templateHandler.createEnumTemplateWriter());
             var structWriter = new LibcObjectWriter<>(getLog(), outputPath, targetPackage, structParser, templateHandler.createStrcutTemplateWriter());
-            var libFunctionWriter = new LibcLibraryWriter(getLog(), outputPath, targetPackage, functionParser, templateHandler.createLibraryTemplateWriter());
+            var apiWriter = new LibcApiWriter(getLog(), outputPath, targetPackage, functionParser, templateHandler.createApiTemplateWriter());
 
             var objectMapper = new ObjectMapper();
-            for (var lib : libs) {
-                getLog().info("start generating native library " + lib.name());
-                var translationUnit = parseAst(objectMapper, lib.header());
+            for (var api : apis) {
+                getLog().info("start generating native api " + api.name());
+                var translationUnit = parseAst(objectMapper, api.header());
                 var context = new LibcContext(translationUnit, structWriter, enumWriter);
                 // lib containing functions
                 var functionCursors = context.getDeclarations(LibcCursor.KIND_FUNCTION)
                         .filter(cursor -> nativeFunctions.contains(cursor.getSpelling()))
                         .toList();
-                libFunctionWriter.write(lib.name(), functionCursors, context);
+                apiWriter.write(api.name(), functionCursors, context);
             }
             getLog().info("finished generating native handlers");
         } catch (Exception e) {

@@ -1,14 +1,14 @@
 package ch.szclsb.kerinci.base.plugin.template.ftl.method.handlers;
 
 import ch.szclsb.kerinci.base.api.BitMask;
-import ch.szclsb.kerinci.base.plugin.template.FunctionsTemplateDefinition;
+import ch.szclsb.kerinci.base.plugin.template.ApiTemplateDefinition;
 import ch.szclsb.kerinci.base.plugin.template.StructTemplateDefinition;
 import ch.szclsb.kerinci.base.plugin.template.TypeTemplateDefinition;
-import ch.szclsb.kerinci.base.plugin.template.ftl.method.FtlTemplateMethodExtensionLibFunc;
+import ch.szclsb.kerinci.base.plugin.template.ftl.method.FtlTemplateMethodExtensionApi;
 import ch.szclsb.kerinci.base.plugin.template.ftl.method.FtlTemplateMethodExtensionStructField;
 
 // move string to templates?
-public class FtlTemplateMethodHandlerBitMask<T extends BitMask<?>> implements FtlTemplateMethodExtensionStructField, FtlTemplateMethodExtensionLibFunc {
+public class FtlTemplateMethodHandlerBitMask<T extends BitMask<?>> implements FtlTemplateMethodExtensionStructField, FtlTemplateMethodExtensionApi {
     private final String bitMaskClass;
 
     public FtlTemplateMethodHandlerBitMask(String bitMaskClass) {
@@ -42,7 +42,7 @@ public class FtlTemplateMethodHandlerBitMask<T extends BitMask<?>> implements Ft
     }
 
     @Override
-    public String nativeParam(FunctionsTemplateDefinition.Function.Param param) {
+    public String nativeParam(ApiTemplateDefinition.Function.Param param) {
         return "%s.getValue()" .formatted(param.name());
     }
 }

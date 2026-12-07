@@ -1,7 +1,5 @@
 package ch.szclsb.kerinci.base.plugin.template.ftl;
 
-import ch.szclsb.kerinci.base.api.BitMask;
-import ch.szclsb.kerinci.base.api.ForeignString;
 import ch.szclsb.kerinci.base.plugin.template.*;
 import ch.szclsb.kerinci.base.plugin.template.ftl.method.*;
 import ch.szclsb.kerinci.base.plugin.template.ftl.method.handlers.*;
@@ -21,7 +19,7 @@ public class FtlTemplateFactory {
     public static final String templateFileNameStruct = "struct.ftl";
     public static final String templateFileNameLibrary = "library.ftl";
 
-    private interface TemplateMethods<T extends FtlTemplateMethodExtensionStructField & FtlTemplateMethodExtensionLibFunc> {
+    private interface TemplateMethods<T extends FtlTemplateMethodExtensionStructField & FtlTemplateMethodExtensionApi> {
         T get(TypeTemplateDefinition.Kind kind);
     }
 
@@ -104,7 +102,7 @@ public class FtlTemplateFactory {
 
     private <T> TemplateMethodModelEx createTemplateMethodLibFunc(Class<T> argType,
                                                                   Function<T, TypeTemplateDefinition.Kind> kindFunction,
-                                                                  FtlTemplateMethodExtensionFunction<?, T, FtlTemplateMethodExtensionLibFunc> function) {
+                                                                  FtlTemplateMethodExtensionFunction<?, T, FtlTemplateMethodExtensionApi> function) {
         return createTemplateMethod(argType, (arg, extraArgParser) -> {
             var fieldTypeKind = kindFunction.apply(arg);
             var templateMethodLibFunc = templateMethods.get(fieldTypeKind);
@@ -151,7 +149,7 @@ public class FtlTemplateFactory {
         return createFileTemplateWriter(templateFileNameStruct, extensions);
     }
 
-    public TemplateWriter<FunctionsTemplateDefinition> createLibraryTemplateWriter() {
+    public TemplateWriter<ApiTemplateDefinition> createApiTemplateWriter() {
         var extensions = new HashMap<String, Object>();
         extensions.put("native_return", createTemplateMethodLibFunc(
                 TypeTemplateDefinition.class,
@@ -161,7 +159,7 @@ public class FtlTemplateFactory {
                     return templateMethodLibFunc.nativeReturn(returnType, varName);
                 }));
         extensions.put("native_param", createTemplateMethodLibFunc(
-                FunctionsTemplateDefinition.Function.Param.class,
+                ApiTemplateDefinition.Function.Param.class,
                 param -> param.type().kind(),
                 (param, templateMethodLibFunc, _) -> templateMethodLibFunc.nativeParam(param)));
         return createFileTemplateWriter(templateFileNameLibrary, extensions);
