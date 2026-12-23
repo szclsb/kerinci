@@ -1073,6 +1073,173 @@ Declarations:
     }
     ```
   </details>
+  
+* Enums
+  ```c
+  typedef enum VkFilter {
+    VK_FILTER_NEAREST = 0,
+    VK_FILTER_LINEAR = 1,
+    VK_FILTER_CUBIC_EXT = 1000015000,
+    VK_FILTER_CUBIC_IMG = VK_FILTER_CUBIC_EXT,
+    VK_FILTER_MAX_ENUM = 0x7FFFFFFF
+  } VkFilter;
+  ```
+  <details>
+    <summary>AST</summary>
+  
+    There are two declarations generated: Typedef with enum and enum only. For typedef, see above.
+    ```json
+    {
+      "kind": "CursorKind.ENUM_DECL",
+      "spelling": "VkFilter",
+      "type": {
+        "kind": "TypeKind.ENUM",
+        "const": false,
+        "result": null,
+        "ref": null
+      },
+      "result_type": null,
+      "underlying_typedef_type": null,
+      "children": [
+        {
+          "kind": "CursorKind.ENUM_CONSTANT_DECL",
+          "spelling": "VK_FILTER_NEAREST",
+          "type": {
+            "kind": "TypeKind.INT",
+            "const": false,
+            "result": null,
+            "ref": null
+          },
+          "result_type": null,
+          "underlying_typedef_type": null,
+          "children": [
+            {
+              "kind": "CursorKind.INTEGER_LITERAL",
+              "spelling": "0",
+              "type": {
+                "kind": "TypeKind.INT",
+                "const": false,
+                "result": null,
+                "ref": null
+              },
+              "result_type": null,
+              "underlying_typedef_type": null,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "CursorKind.ENUM_CONSTANT_DECL",
+          "spelling": "VK_FILTER_LINEAR",
+          "type": {
+            "kind": "TypeKind.INT",
+            "const": false,
+            "result": null,
+            "ref": null
+          },
+          "result_type": null,
+          "underlying_typedef_type": null,
+          "children": [
+            {
+              "kind": "CursorKind.INTEGER_LITERAL",
+              "spelling": "1",
+              "type": {
+                "kind": "TypeKind.INT",
+                "const": false,
+                "result": null,
+                "ref": null
+              },
+              "result_type": null,
+              "underlying_typedef_type": null,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "CursorKind.ENUM_CONSTANT_DECL",
+          "spelling": "VK_FILTER_CUBIC_EXT",
+          "type": {
+            "kind": "TypeKind.INT",
+            "const": false,
+            "result": null,
+            "ref": null
+          },
+          "result_type": null,
+          "underlying_typedef_type": null,
+          "children": [
+            {
+              "kind": "CursorKind.INTEGER_LITERAL",
+              "spelling": "1000015000",
+              "type": {
+                "kind": "TypeKind.INT",
+                "const": false,
+                "result": null,
+                "ref": null
+              },
+              "result_type": null,
+              "underlying_typedef_type": null,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "CursorKind.ENUM_CONSTANT_DECL",
+          "spelling": "VK_FILTER_CUBIC_IMG",
+          "type": {
+            "kind": "TypeKind.INT",
+            "const": false,
+            "result": null,
+            "ref": null
+          },
+          "result_type": null,
+          "underlying_typedef_type": null,
+          "children": [
+            {
+              "kind": "CursorKind.DECL_REF_EXPR",
+              "spelling": "VK_FILTER_CUBIC_EXT",
+              "type": {
+                "kind": "TypeKind.INT",
+                "const": false,
+                "result": null,
+                "ref": null
+              },
+              "result_type": null,
+              "underlying_typedef_type": null,
+              "children": []
+            }
+          ]
+        },
+        {
+          "kind": "CursorKind.ENUM_CONSTANT_DECL",
+          "spelling": "VK_FILTER_MAX_ENUM",
+          "type": {
+            "kind": "TypeKind.INT",
+            "const": false,
+            "result": null,
+            "ref": null
+          },
+          "result_type": null,
+          "underlying_typedef_type": null,
+          "children": [
+            {
+              "kind": "CursorKind.INTEGER_LITERAL",
+              "spelling": "0x7FFFFFFF",
+              "type": {
+                "kind": "TypeKind.INT",
+                "const": false,
+                "result": null,
+                "ref": null
+              },
+              "result_type": null,
+              "underlying_typedef_type": null,
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+    ```
+  </details>
 
 * Flag Bits
   ```c
